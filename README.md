@@ -1,13 +1,8 @@
 # Personal MDM
 
-A single-device Mobile Device Management app for a **Samsung Galaxy A17
-(SM-A175F)**, enrolled as **device owner** to lock the phone down to a
-whitelisted set of apps with a strict, self-hosted security policy. Built and
-managed from a Mac over adb — **no cloud, no third-party MDM service, no
-network access in the app itself.**
+Personal MDM is an Android Device Policy Controller (DPC) configured for a Samsung Galaxy A17 (SM-A175F). When provisioned as device owner, it applies the policies described below. The project includes a command-line Android build script and adb-based recovery and backup instructions.
 
-This README is written so the entire setup can be **recreated from scratch on
-a brand-new computer** if the original Mac is lost. Read
+The setup notes describe one tested configuration; adapt and verify them for your device and toolchain. Read
 [RECOVERY.md](RECOVERY.md) for the "I lost my Mac" runbook.
 
 ---
@@ -79,6 +74,10 @@ change it, the device-owner enrollment is bound to it.)
 
 ---
 
+## Toolchain and build
+
+The checked-in `build.sh` currently points to a developer-specific temporary toolchain path by default. Set `ANDROID_TOOLS` to a directory containing the expected JDK, SDK, and Gradle installation as described below.
+
 ## Toolchain — building without Android Studio
 
 Everything is command-line. On a fresh Mac (Apple Silicon) you need a JDK, the
@@ -137,9 +136,7 @@ first run if none exists. **See the keystore note below.**
 
 ## Signing keystore — IMPORTANT
 
-The release APK is signed with `warden-release.keystore` (gitignored, never
-committed). Android requires that **updates to an installed app be signed with
-the same key.**
+The release APK is signed with `warden-release.keystore` (gitignored). Android requires updates to an installed app to use the same signing key.
 
 - If you still have the phone enrolled and want to **update** the app, you
   need the original keystore. **Back it up to local/encrypted media** (no
@@ -149,8 +146,7 @@ the same key.**
   build + install fresh with a new keystore. You lose nothing but the in-app
   saved toggle state (which you'll re-set anyway).
 
-Default keystore password is `warden-local-only` (override with
-`WARDEN_KS_PASS`). Change it for real use.
+The build script currently defaults to `warden-local-only` (override with `WARDEN_KS_PASS`). This default is public in the source and is not suitable for deployment. Set a strong secret and protect the keystore.
 
 ---
 
@@ -180,9 +176,13 @@ is the fallback — by design, this is a hardened device.
 
 ---
 
+## Development and validation
+
+Requirements: JDK 17, Android SDK platform 34 and build-tools 34.0.0, platform-tools, and Gradle 8.7. Build with `ANDROID_TOOLS=/path/to/toolchain ./build.sh`. Review changes on a test device: device-owner policies can restrict settings, apps, connectivity, and recovery. There is no automated test suite documented; validate the APK and the enrollment/removal procedure on a spare compatible phone before relying on it.
+
 ## The phone as configured
 
-- **Model:** Samsung Galaxy A17, SM-A175F. **Serial:** RFGL43C7J9E.
+- **Model:** Samsung Galaxy A17, SM-A175F.
 - **Debloat:** ~52 stock packages disabled; Kids Home removed; Samsung
   Messages is the default SMS app (Google Messages disabled).
 - **Whitelist (apps allowed to run):** Phone, Contacts, Samsung Messages,
@@ -219,3 +219,7 @@ option here by policy. Therefore:
   be captured by `backup-phone.sh`; there is no cloud copy.
 - **LastPass** — the vault is server-side by the vendor's design (that is the
   product, not a "backup" you enabled); nothing extra is stored on-device.
+
+## License
+
+No license is specified in this repository. Unless a license is added, the default copyright rules apply and reuse or redistribution is not granted.
